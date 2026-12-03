@@ -18,15 +18,16 @@
 ---
 
 ## Table of Contents
+
 1. [Why This Project Exists](#why-this-project-exists)
 2. [How It Works (Core Primitives)](#how-it-works-core-primitives)
 3. [Features](#features)
 3. [Real-World Use Cases](#real-world-use-cases)
 4. [Build & Installation](#build--installation)
-5. [Quick-Start Usage (Rust, Python, Node.js, WASM)](#quick-start-usage)
-6. [Security Boundaries & Threat Model](#security-boundaries--threat-model)
-7. [Licensing & Commercial Use](#licensing--commercial-use)
-8. [Support & Sponsorships](#support--sponsorships)
+<!-- 5. [Quick-Start Usage (Rust, Python, Node.js, WASM)](#quick-start-usage)
+6. [Security Boundaries & Threat Model](#security-boundaries--threat-model) -->
+5. [Licensing & Commercial Use](#licensing--commercial-use)
+6. [Support & Sponsorships](#support--sponsorships)
 
 ---
 
@@ -86,14 +87,25 @@ cargo build --release
 ./target/release/aetherial-storage
 ```
 
-## Configuration Environment Variables
+### Configuration Environment Variables
 
 * **AETHERIAL_S3_BIND** - Bind address and port (default: 0.0.0.0:9000)
 * **AETHERIAL_S3_DATA_DIR** - Storage directory path (default: ./s3_data)
 * **AETHERIAL_S3_ACCESS_KEY** - S3 Access Key ID (default: aetherialadmin)
 * **AETHERIAL_S3_SECRET_KEY** - S3 Secret Access Key (default: aetherialsecret)
 
+---
 
-## License
+## Licensing & Commercial Use
 
-AGPLv3 — Built by [Ætherial](https://aetherial.online) (creators of **Hercules**, the Zero-Knowledge Multi-Model Data & AI Engine).
+`aetherial-storage` is dual-licensed:
+
+* **Open Source (`AGPL-3.0-only`):** Free for open-source projects, academic research, and personal non-commercial testing. Under AGPLv3, if you run this library over a network (including commercial SaaS backends or serverless APIs), you must release the complete source code of your application under AGPLv3.
+* **Commercial License (Proprietary / Closed-Source SaaS):** Allows you to embed `aetherial-storage` inside proprietary products and commercial SaaS platforms **without** open-sourcing your codebase. See [`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md) or contact `licensing@aetherial.online`.
+
+---
+
+## Support & Sponsorships
+
+* ❤️ **Sponsor on GitHub:** Click the **Sponsor** button at the top of this repository (`https://github.com/aetherial-online/aetherial-storage`) — Commercial Sponsor tiers automatically include a proprietary license.
+<!-- * 🚀 **Need Full-Stack Scale-to-Zero Database Isolation?** `aetherial-storage` was extracted from **[Aetherial](https://aetherial.online)** — our stateless, zero-knowledge storage fabric that hydrates physically isolated, `AES-256-GCM` encrypted tenant databases in `<2ms` (`0 MB` idle RAM) and supports `1ms` GDPR crypto-shredding. -->

@@ -22,12 +22,10 @@
 1. [Why This Project Exists](#why-this-project-exists)
 2. [How It Works (Core Primitives)](#how-it-works-core-primitives)
 3. [Features](#features)
-3. [Real-World Use Cases](#real-world-use-cases)
-4. [Build & Installation](#build--installation)
-<!-- 5. [Quick-Start Usage (Rust, Python, Node.js, WASM)](#quick-start-usage)
-6. [Security Boundaries & Threat Model](#security-boundaries--threat-model) -->
-5. [Licensing & Commercial Use](#licensing--commercial-use)
-6. [Support & Sponsorships](#support--sponsorships)
+4. [Real-World Use Cases](#real-world-use-cases)
+5. [Build & Installation](#build--installation)
+6. [Licensing & Commercial Use](#licensing--commercial-use)
+7. [Support & Sponsorships](#support--sponsorships)
 
 ---
 
@@ -57,10 +55,10 @@ Designed to bypass the resource overhead of heavy JVM/Go clusters or deprecated 
 
 ## Real-World Use Cases
 
-* **Local Development & CI/CD:** Instant MinIO replacement via Docker Compose.
-* **Bare-Metal & Cloud Backends:** High-throughput object storage over NVMe or cloud block volumes (see Deployment & Block Storage Guides).
-* **Edge & Air-Gapped Deployments:** Single static binary with zero runtime dependencies.
-* **Primary Storage for Hercules:** Acts as an S3 target for encrypted .hercules shards.
+- **Local Development & CI/CD:** Instant MinIO replacement via Docker Compose.
+- **Bare-Metal & Cloud Backends:** High-throughput object storage over NVMe or cloud block volumes (see Deployment & Block Storage Guides).
+- **Edge & Air-Gapped Deployments:** Single static binary with zero runtime dependencies.
+- **Primary Storage for Hercules:** Acts as an S3 target for encrypted .hercules shards.
 
 ---
 

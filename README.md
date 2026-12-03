@@ -10,7 +10,7 @@
 
 ## Lightweight, Pure-Rust S3-Compatible Object Storage
 
-**Ætherial Storage** is a fast, dependency-free, S3-compatible object storage server written in 100% safe Rust. Built as a clean drop-in replacement for local development, edge servers, and self-hosted workloads following MinIO's Docker image deprecation.
+**Ætherial Storage** is a fast, dependency-free, S3-compatible object storage written in 100% safe Rust. Built as a clean drop-in replacement for local development, edge servers, and self-hosted workloads following MinIO's Docker image deprecation.
 
 ---
 
@@ -44,4 +44,4 @@ aws --endpoint-url http://localhost:9000 s3 ls s3://my-bucket/
 
 ## License
 
-Apache-2.0 — Built by [Ætherial](https://aetherial.online) (creators of **Hercules**, the Zero-Knowledge Multi-Model Data & AI Engine).
+AGPLv3 — Built by [Ætherial](https://aetherial.online) (creators of **Hercules**, the Zero-Knowledge Multi-Model Data & AI Engine).

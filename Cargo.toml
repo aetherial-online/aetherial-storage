@@ -1,0 +1,20 @@
+[package]
+name = "aetherial-storage"
+version = "0.1.0"
+edition = "2024"
+description = "Lightweight, high-performance S3-compatible object storage server written in pure Rust"
+license = "Apache-2.0"
+
+[dependencies]
+axum = "0.8"
+bytes = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+hex = "0.4"
+hmac = "0.12"
+md-5 = "0.10"
+serde = { version = "1.0", features = ["derive"] }
+sha2 = "0.10"
+subtle = "2.6"
+tokio = { version = "1.44", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

@@ -1,0 +1,13 @@
+services:
+  aetherial-storage:
+    build: .
+    container_name: aetherial-storage
+    ports:
+      - "9000:9000"
+    environment:
+      AETHERIAL_S3_ACCESS_KEY: aetherialadmin
+      AETHERIAL_S3_SECRET_KEY: aetherialsecret
+      AETHERIAL_S3_DATA_DIR: /data
+    volumes:
+      - ./s3_data:/data
+    restart: unless-stopped

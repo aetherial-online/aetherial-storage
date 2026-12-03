@@ -89,10 +89,12 @@ cargo build --release
 
 ### Configuration Environment Variables
 
-* **AETHERIAL_S3_BIND** - Bind address and port (default: 0.0.0.0:9000)
-* **AETHERIAL_S3_DATA_DIR** - Storage directory path (default: ./s3_data)
-* **AETHERIAL_S3_ACCESS_KEY** - S3 Access Key ID (default: aetherialadmin)
-* **AETHERIAL_S3_SECRET_KEY** - S3 Secret Access Key (default: aetherialsecret)
+```bash
+AETHERIAL_S3_BIND - Bind address and port (default: 0.0.0.0:9000)
+AETHERIAL_S3_DATA_DIR - Storage directory path (default: ./s3_data)
+AETHERIAL_S3_ACCESS_KEY - S3 Access Key ID (default: aetherialadmin)
+AETHERIAL_S3_SECRET_KEY - S3 Secret Access Key (default: aetherialsecret)
+```
 
 ---
 

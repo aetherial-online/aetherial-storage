@@ -1,4 +1,4 @@
-FROM rust:1.85-slim AS builder
+﻿FROM rust:1.88-bookworm AS builder AS builder
 WORKDIR /app
 COPY Cargo.toml ./
 COPY src ./src
@@ -12,3 +12,4 @@ VOLUME ["/data"]
 ENV AETHERIAL_S3_BIND=0.0.0.0:9000
 ENV AETHERIAL_S3_DATA_DIR=/data
 CMD ["aetherial-storage"]
+

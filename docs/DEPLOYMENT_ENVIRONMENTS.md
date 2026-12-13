@@ -16,7 +16,7 @@ curl -fsSL https://githubusercontent.com/aetherial-online/aetherial-storage/main
 
 * **Windows (PowerShell):**
 
-```powershell
+```bash
 irm https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.ps1 | iex
 ```
 

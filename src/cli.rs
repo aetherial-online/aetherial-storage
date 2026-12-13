@@ -55,7 +55,8 @@ fn print_sponsors() {
         .output()
         && out.status.success()
         && let Ok(text) = String::from_utf8(out.stdout)
-        && serde_json::from_str::<Vec<serde_json::Value>>(text.trim_start_matches('\u{feff}')).is_ok()
+        && serde_json::from_str::<Vec<serde_json::Value>>(text.trim_start_matches('\u{feff}'))
+            .is_ok()
     {
         let _ = std::fs::write(&cache_path, &text);
     }
@@ -64,14 +65,15 @@ fn print_sponsors() {
         .or_else(|_| std::fs::read_to_string(&cache_path))
         .unwrap_or_default();
 
-    if let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(raw.trim_start_matches('\u{feff}'))
+    if let Ok(list) =
+        serde_json::from_str::<Vec<serde_json::Value>>(raw.trim_start_matches('\u{feff}'))
         && !list.is_empty()
     {
         println!("  Official Sponsors & Design Partners:");
         for s in list {
             let name = s.get("name").and_then(|v| v.as_str()).unwrap_or("Sponsor");
             let url = s.get("url").and_then(|v| v.as_str()).unwrap_or("");
-            println!("    ÃƒÂ¢Ã‹Å“Ã¢â‚¬Â¦ {}  ({})", name, url);
+            println!("    - {}  ({})", name, url);
         }
         return;
     }

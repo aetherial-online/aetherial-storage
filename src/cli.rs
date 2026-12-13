@@ -8,7 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
-const SPONSORS_URL: &str = "https://githubusercontent.com";
+const SPONSORS_URL: &str =
+    "https://githubusercontent.com/aetherial-online/aetherial-storage/main/SPONSORS.json";
 
 fn data_dir() -> PathBuf {
     std::env::var("AETHERIAL_S3_DATA_DIR")
@@ -70,11 +71,13 @@ fn print_sponsors() {
         for s in list {
             let name = s.get("name").and_then(|v| v.as_str()).unwrap_or("Sponsor");
             let url = s.get("url").and_then(|v| v.as_str()).unwrap_or("");
-            println!("    ★ {}  ({})", name, url);
+            println!("    â˜… {}  ({})", name, url);
         }
         return;
     }
-    println!("  Official Sponsors & Design Partners: [Your Brand Here -> https://github.com]");
+    println!(
+        "  Official Sponsors & Design Partners: [Your Brand Here -> https://https://github.com]"
+    );
 }
 
 pub fn print_command_list() {
@@ -159,13 +162,13 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
                 .args([
                     "-NoProfile",
                     "-Command",
-                    "irm https://githubusercontent.com | iex",
+                    "irm https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.ps1 | iex",
                 ])
                 .status()
                 .map_err(|e| e.to_string())?;
             #[cfg(not(windows))]
             let status = Command::new("sh")
-                .args(["-c", "curl -fsSL https://githubusercontent.com | sh"])
+                .args(["-c", "curl -fsSL https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.sh | sh"])
                 .status()
                 .map_err(|e| e.to_string())?;
             if !status.success() {

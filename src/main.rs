@@ -1,4 +1,4 @@
-﻿mod auth_sigv4;
+mod auth_sigv4;
 mod cli;
 mod config;
 mod handlers;
@@ -6,9 +6,9 @@ mod s3_xml;
 mod snapshot;
 mod storage_fs;
 
-use axum::{routing::any, Router};
+use axum::{Router, routing::any};
 use config::StorageConfig;
-use handlers::{handle_s3_request, AppState};
+use handlers::{AppState, handle_s3_request};
 use std::sync::Arc;
 use storage_fs::FsObjectEngine;
 use tokio::net::TcpListener;
@@ -27,7 +27,8 @@ async fn main() {
 
     tracing_subscriber::fmt::init();
     let cfg = StorageConfig::from_env();
-    let engine = FsObjectEngine::new(cfg.data_dir.clone()).expect("Failed to initialize storage directory");
+    let engine =
+        FsObjectEngine::new(cfg.data_dir.clone()).expect("Failed to initialize storage directory");
     let bind_addr = cfg.bind_addr.clone();
     let state = Arc::new(AppState { cfg, engine });
 
@@ -36,7 +37,9 @@ async fn main() {
         .route("/{*path}", any(handle_s3_request))
         .with_state(state);
 
-    let listener = TcpListener::bind(&bind_addr).await.expect("Failed to bind S3 address");
+    let listener = TcpListener::bind(&bind_addr)
+        .await
+        .expect("Failed to bind S3 address");
     println!("aetherial-storage v1.0.0 listening on http://{}", bind_addr);
     axum::serve(listener, app)
         .with_graceful_shutdown(async {

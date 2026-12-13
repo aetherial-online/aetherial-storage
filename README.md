@@ -2,32 +2,44 @@
 
 **Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage & Interactive CLI written in Rust.**
 
-Designed to run effortlessly anywhere—from local development laptops to bare-metal servers, edge appliances, and Docker containers—with zero external database or runtime dependencies.
+See [FEATURES.md](FEATURES.md) for a full architectural comparison against traditional S3 servers.
 
-## Key Capabilities
-* **Full S3-Compatible HTTP API**: Bucket management (`CreateBucket`, `DeleteBucket`, `ListBuckets`, `ListObjectsV2`), atomic object operations (`PutObject`, `GetObject`, `HeadObject`, `DeleteObject`), **Server-Side `CopyObject`**, **HTTP Byte-Range (`206 Partial Content`)**, and **Multipart Upload** (`CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`).
-* **AWS Signature V4 Authentication**: Built-in HMAC-SHA256 request verification (`AWS4-HMAC-SHA256`).
-* **Automatic Versioning & Restore**: Every overwritten or deleted object is archived automatically and recoverable with a single command (`restore <bucket>/<key>`).
-* **Portable Bucket Imaging & Exact Cloning (`.asimg`)**: Export entire buckets into single verifiable `.asimg` archives (`snapshot create`) and clone them bit-for-bit across machines preserving keys, sizes, modification timestamps, and SHA-256 digests (`snapshot restore`).
-* **Unified Interactive Console (`cli`)**: Run `aetherial-storage cli` for an interactive terminal prompt with ASCII banner, sponsor credits, live diagnostics (`verify`, `stats`, `bench`), and daemon lifecycle controls (`start`, `stop`, `status`, `service install`).
+## One-Line Install
+
+### Linux / macOS
+```bash
+curl -fsSL https://githubusercontent.com | sh
+```
+
+### Windows (PowerShell)
+```powershell
+irm https://githubusercontent.com | iex
+```
+
+### Docker (Official GHCR Image)
+```bash
+docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/aetherial-online/aetherial-storage:latest
+```
+
+## Quick Start
+```bash
+# Start foreground S3 server on 127.0.0.1:9000
+aetherial-storage server
+
+# Launch interactive console with live sponsor feed & diagnostics
+aetherial-storage cli
+```
 
 ## Documentation
+* [Why Ætherial Storage? (Features & Comparison)](FEATURES.md)
 * [Getting Started & End-to-End Walkthrough](docs/GETTING_STARTED.md)
 * [Complete CLI Reference](docs/CLI_REFERENCE.md)
 * [Bucket Imaging & Exact Cloning (`.asimg`)](docs/BUCKET_IMAGING.md)
 * [Production Deployment & `systemd` Guide](docs/PRODUCTION_DEPLOY.md)
 
-## Quick Start
-```bash
-# Start the foreground S3-compatible server on 127.0.0.1:9000
-aetherial-storage server
-
-# Or launch the interactive console
-aetherial-storage cli
-```
-
 ## Official Sponsors & Design Partners
-Support the development of open-source Ætherial infrastructure via [GitHub Sponsors](https://github.com). Active sponsors can also be displayed directly in the CLI startup banner via `SPONSORS.json`.
+Sponsors listed in [`SPONSORS.json`](SPONSORS.json) appear dynamically on the CLI startup banner across all installations. Become a sponsor at [GitHub Sponsors](https://github.com).
 
-## License
-Licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for details.
+## Dual-Licensing (GNU AGPLv3 + Commercial License)
+* **Open-Source Community Edition (`GNU AGPLv3`):** Free to download, inspect, audit, modify, and self-host under the terms of the **GNU Affero General Public License v3.0** (`LICENSE`). Any network-exposed or hosted derivative must disclose its complete corresponding source code under `AGPLv3`.
+* **Commercial / OEM License:** Required if you offer Ætherial Storage as a managed cloud/SaaS service without `AGPLv3` source disclosure or embed it in proprietary software. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or contact `info@aetherial.online`.

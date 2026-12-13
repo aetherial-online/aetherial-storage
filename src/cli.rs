@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
+const SPONSORS_URL: &str = "https://githubusercontent.com";
+
 fn data_dir() -> PathBuf {
     std::env::var("AETHERIAL_S3_DATA_DIR")
         .map(PathBuf::from)
@@ -36,16 +38,32 @@ pub fn print_banner() {
     println!("  Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage");
     println!("  Repository : https://github.com/aetherial-online/aetherial-storage");
     println!("  Website    : https://aetherial.online");
-    println!("  Support    : support@aetherial.online  |  Licensing: licensing@aetherial.online");
+    println!("  Licensing  : GNU AGPLv3 + Commercial License (info@aetherial.online)");
     println!("  ---------------------------------------------------------------------------");
     print_sponsors();
     println!("  ---------------------------------------------------------------------------");
 }
 
 fn print_sponsors() {
-    // Reads optional SPONSORS.json ([{"name":"Acme Corp","url":"https://acme.io"}]) if present
-    if let Ok(raw) = std::fs::read_to_string("SPONSORS.json")
-        && let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(&raw)
+    let dir = data_dir();
+    let _ = std::fs::create_dir_all(&dir);
+    let cache_path = dir.join("sponsors_cache.json");
+
+    if let Ok(out) = Command::new("curl")
+        .args(["-fsSL", "--max-time", "1", SPONSORS_URL])
+        .output()
+        && out.status.success()
+        && let Ok(text) = String::from_utf8(out.stdout)
+        && serde_json::from_str::<Vec<serde_json::Value>>(&text).is_ok()
+    {
+        let _ = std::fs::write(&cache_path, &text);
+    }
+
+    let raw = std::fs::read_to_string("SPONSORS.json")
+        .or_else(|_| std::fs::read_to_string(&cache_path))
+        .unwrap_or_default();
+
+    if let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(&raw)
         && !list.is_empty()
     {
         println!("  Official Sponsors & Design Partners:");
@@ -82,8 +100,11 @@ pub fn print_command_list() {
     println!(
         "  verify | stats                         Verify SHA-256 integrity across all objects"
     );
-    println!("  bench                                  Run built-in storage throughput benchmark");
-    println!("  sponsors                               Display active Sponsors & Design Partners");
+    println!(
+        "  bench                                  Run Small-Durable + Large-Streaming benchmarks"
+    );
+    println!("  update                                 Download & install latest official release");
+    println!("  sponsors                               Display live Sponsors & Design Partners");
     println!("  exit | quit                            Exit interactive CLI");
 }
 
@@ -91,7 +112,6 @@ pub async fn dispatch_cli(args: &[String]) -> Result<bool, String> {
     if args.len() <= 1 || args[1] == "server" {
         return Ok(false);
     }
-
     if args[1] == "cli" {
         print_banner();
         print_command_list();
@@ -120,7 +140,6 @@ pub async fn dispatch_cli(args: &[String]) -> Result<bool, String> {
         }
         return Ok(true);
     }
-
     execute_single_command(&args[1..]).await?;
     Ok(true)
 }
@@ -128,13 +147,31 @@ pub async fn dispatch_cli(args: &[String]) -> Result<bool, String> {
 async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
     let dir = data_dir();
     let engine = FsObjectEngine::new(dir.clone()).map_err(|e| e.to_string())?;
-
     match cmd[0].as_str() {
         "help" | "list" | "--help" | "-h" => {
             print_banner();
             print_command_list();
         }
         "sponsors" => print_sponsors(),
+        "update" => {
+            #[cfg(windows)]
+            let status = Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-Command",
+                    "irm https://githubusercontent.com | iex",
+                ])
+                .status()
+                .map_err(|e| e.to_string())?;
+            #[cfg(not(windows))]
+            let status = Command::new("sh")
+                .args(["-c", "curl -fsSL https://githubusercontent.com | sh"])
+                .status()
+                .map_err(|e| e.to_string())?;
+            if !status.success() {
+                return Err("Update script exited with non-zero status".into());
+            }
+        }
         "start" => {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;
             let child = Command::new(exe)
@@ -191,11 +228,11 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
         }
         "ls" => {
             if let Some(b) = cmd.get(1) {
-                let objs = engine
+                for o in engine
                     .list_objects(b, "")
                     .await
-                    .map_err(|e| e.to_string())?;
-                for o in objs {
+                    .map_err(|e| e.to_string())?
+                {
                     println!("{:>12}  {}  {}", o.size, o.last_modified_iso, o.key);
                 }
             } else {
@@ -231,8 +268,7 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
             println!("Downloaded {}/{} -> {} ({} bytes)", b, k, dst, bytes.len());
         }
         "rm" => {
-            let target = cmd.get(1).ok_or("Usage: rm <bucket>/<key>")?;
-            let (b, k) = split_target(target)?;
+            let (b, k) = split_target(cmd.get(1).ok_or("Usage: rm <bucket>/<key>")?)?;
             engine
                 .delete_object(b, k)
                 .await
@@ -240,8 +276,7 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
             println!("Removed {}/{} (previous version archived).", b, k);
         }
         "restore" => {
-            let target = cmd.get(1).ok_or("Usage: restore <bucket>/<key>")?;
-            let (b, k) = split_target(target)?;
+            let (b, k) = split_target(cmd.get(1).ok_or("Usage: restore <bucket>/<key>")?)?;
             let etag = engine
                 .restore_latest_version(b, k)
                 .await
@@ -250,8 +285,12 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
         }
         "snapshot" => match cmd.get(1).map(|s| s.as_str()) {
             Some("create") => {
-                let b = cmd.get(2).ok_or("Usage: snapshot create  <out.asimg>")?;
-                let out = cmd.get(3).ok_or("Usage: snapshot create  <out.asimg>")?;
+                let b = cmd
+                    .get(2)
+                    .ok_or("Usage: snapshot create <bucket> <out.asimg>")?;
+                let out = cmd
+                    .get(3)
+                    .ok_or("Usage: snapshot create <bucket> <out.asimg>")?;
                 let m = create_bucket_snapshot(&dir, b, Path::new(out))?;
                 println!(
                     "Created snapshot '{}' ({} objects, {} bytes)",
@@ -275,14 +314,13 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
         },
         "verify" | "stats" => {
             let buckets = engine.list_buckets().await.map_err(|e| e.to_string())?;
-            let mut total_objs = 0usize;
-            let mut total_bytes = 0u64;
+            let (mut total_objs, mut total_bytes) = (0usize, 0u64);
             for b in &buckets {
-                let objs = engine
+                for o in engine
                     .list_objects(b, "")
                     .await
-                    .map_err(|e| e.to_string())?;
-                for o in objs {
+                    .map_err(|e| e.to_string())?
+                {
                     let (bytes, _) = engine
                         .get_object(b, &o.key)
                         .await
@@ -304,25 +342,41 @@ async fn execute_single_command(cmd: &[String]) -> Result<(), String> {
         "bench" => {
             let b = "aetherial-bench-tmp";
             engine.create_bucket(b).await.map_err(|e| e.to_string())?;
-            let payload = vec![0xABu8; 64 * 1024];
-            let count = 500u64;
+            let small_payload = vec![0xABu8; 64 * 1024];
+            let count = 200u64;
             let t0 = Instant::now();
             for i in 0..count {
                 engine
-                    .put_object(b, &format!("obj{:04}.bin", i), &payload)
+                    .put_object(b, &format!("small_{:04}.bin", i), &small_payload)
                     .await
                     .map_err(|e| e.to_string())?;
             }
-            let write_ms = t0.elapsed().as_millis().max(1);
-            let total_mb = (count * 64) as f64 / 1024.0;
-            let mb_s = total_mb / (write_ms as f64 / 1000.0);
+            let small_ms = t0.elapsed().as_millis().max(1);
+            let small_mbs = ((count * 64) as f64 / 1024.0) / (small_ms as f64 / 1000.0);
+
+            let large_payload = vec![0xCDu8; 32 * 1024 * 1024];
+            let t1 = Instant::now();
+            engine
+                .put_object(b, "large_32mb.bin", &large_payload)
+                .await
+                .map_err(|e| e.to_string())?;
+            let large_ms = t1.elapsed().as_millis().max(1);
+            let large_mbs = 32.0 / (large_ms as f64 / 1000.0);
+
             for i in 0..count {
-                let _ = engine.delete_object(b, &format!("obj_{:04}.bin", i)).await;
+                let _ = engine
+                    .delete_object(b, &format!("small_{:04}.bin", i))
+                    .await;
             }
+            let _ = engine.delete_object(b, "large_32mb.bin").await;
             let _ = engine.delete_bucket(b).await;
             println!(
-                "Benchmark (500 x 64 KB = {:.1} MB): {} ms ({:.1} MB/s)",
-                total_mb, write_ms, mb_s
+                "1) Small Durable (200 x 64 KB, fsync/obj) : {} ms ({:.1} MB/s)",
+                small_ms, small_mbs
+            );
+            println!(
+                "2) Large Object  (1 x 32 MB, atomic write)  : {} ms ({:.1} MB/s)",
+                large_ms, large_mbs
             );
         }
         other => {

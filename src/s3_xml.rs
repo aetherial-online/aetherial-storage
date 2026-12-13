@@ -1,9 +1,19 @@
-#[derive(Debug, Clone)]
-pub struct ObjectEntryMeta {
+﻿pub struct ObjectEntryMeta {
     pub key: String,
     pub size: u64,
     pub last_modified_iso: String,
     pub etag: String,
+}
+
+pub fn xml_error(code: &str, message: &str, resource: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<Error>
+  <Code>{code}</Code>
+  <Message>{message}</Message>
+  <Resource>{resource}</Resource>
+</Error>"#
+    )
 }
 
 pub fn xml_list_buckets(buckets: &[String]) -> String {
@@ -16,7 +26,7 @@ pub fn xml_list_buckets(buckets: &[String]) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <ListAllMyBucketsResult xmlns="http://amazonaws.com">
-  <Owner><ID>aetherial</ID><DisplayName>aetherial</DisplayName></Owner>
+  <Owner><ID>aetherial-root</ID><DisplayName>aetherial-storage</DisplayName></Owner>
   <Buckets>{items}</Buckets>
 </ListAllMyBucketsResult>"#
     )
@@ -44,13 +54,35 @@ pub fn xml_list_objects_v2(bucket: &str, prefix: &str, objects: &[ObjectEntryMet
     )
 }
 
-pub fn xml_error(code: &str, message: &str, resource: &str) -> String {
+pub fn xml_initiate_multipart(bucket: &str, key: &str, upload_id: &str) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
-<Error>
-  <Code>{code}</Code>
-  <Message>{message}</Message>
-  <Resource>{resource}</Resource>
-</Error>"#
+<InitiateMultipartUploadResult xmlns="http://amazonaws.com">
+  <Bucket>{bucket}</Bucket>
+  <Key>{key}</Key>
+  <UploadId>{upload_id}</UploadId>
+</InitiateMultipartUploadResult>"#
+    )
+}
+
+pub fn xml_complete_multipart(bucket: &str, key: &str, etag: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<CompleteMultipartUploadResult xmlns="http://amazonaws.com">
+  <Location>/{bucket}/{key}</Location>
+  <Bucket>{bucket}</Bucket>
+  <Key>{key}</Key>
+  <ETag>&quot;{etag}&quot;</ETag>
+</CompleteMultipartUploadResult>"#
+    )
+}
+
+pub fn xml_copy_object(etag: &str, last_modified_iso: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<CopyObjectResult xmlns="http://amazonaws.com">
+  <LastModified>{last_modified_iso}</LastModified>
+  <ETag>&quot;{etag}&quot;</ETag>
+</CopyObjectResult>"#
     )
 }

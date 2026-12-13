@@ -1,3 +1,8 @@
 ﻿/target
 /s3_data
 *.tmp_aetherial
+
+# Local storage data, PID files & bucket snapshots
+/s3_data
+*.asimg
+*.pid

@@ -185,21 +185,3 @@ docker run -d --name aetherial-storage --restart unless-stopped \
   -e AETHERIAL_S3_SECRET_KEY=your_secret_key \
   ghcr.io/aetherial-online/aetherial-storage:latest
 ```
-
----
-
-## 7. Verification Suite, Benchmarks & Release Roadmap
-
-### 7.1 Verification Test Matrix
-
-1. **T1 — Universal Payload Integrity:** Verifies bit-for-bit SHA-256 / BLAKE3 identity across small metadata files (`1 KB`), documents, media assets, and large multipart uploads (`10 GB+`).
-2. **T2 — Bucket Image & Clone Parity:** Exports a multi-directory bucket to `.asimg`, restores it to a new bucket, and asserts 100% equality of object keys, byte sizes, `LastModified` timestamps, and hashes.
-3. **T3 — Crash-Safe Atomic Durability:** Simulates abrupt process termination (`SIGKILL`) mid-upload across 10,000 concurrent writes; verifies zero partial or corrupted objects on disk.
-4. **T4 — Security & Traversal Hardening:** Blocks `../` path traversal, malformed signatures, and expired replay headers.
-5. **T5 — S3 Interoperability:** Runs full conformance checks against standard S3 SDKs (`Python`, `Node.js`, `Rust`, `Go`) and `rclone`.
-
-### 7.2 Release Roadmap
-
-* **Phase 1 (Core & S3 Engine):** Complete S3 SigV4 HTTP core, streaming `PUT`/`GET`/`Range`, multipart uploads, and atomic commit engine.
-* **Phase 2 (Native CLI & Bucket Imaging):** Implement integrated CLI commands (`start`/`stop`/`service install`, `mb`/`put`/`get`/`ls`/`rm`, `verify`, and `.asimg` `snapshot create`/`restore`).
-* **Phase 3 (Cross-Platform Releases & Docs):** Publish static binaries (`Linux`, `Windows`, `macOS`), `.deb`/`.rpm`/`.msi`, multi-arch Docker image, `crates.io` release, and public S3 benchmark results.

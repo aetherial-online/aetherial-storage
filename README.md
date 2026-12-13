@@ -2,9 +2,65 @@
 
 **Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage & Interactive CLI written in Rust.**
 
-See [FEATURES.md](FEATURES.md) for a full architectural comparison against traditional S3 servers.
+---
 
-## One-Line Install
+## Navigation
+
+### Table of Contents (In This README)
+
+* [About Ætherial Storage](#about-ætherial-storage)
+* [Features & Architectural Comparison](#features--architectural-comparison)
+* [Quick Start & Environment Guides](#quick-start--environment-guides)
+* [Universal Architecture & Specification](#universal-architecture--specification)
+  * [1. Core Design Philosophy](#1-core-design-philosophy)
+  * [2. System Architecture](#2-system-architecture)
+  * [3. Universal Workload Capabilities](#3-universal-workload-capabilities)
+  * [4. Native Built-In CLI](#4-native-built-in-cli)
+  * [5. S3 API Compatibility Matrix & Configuration](#5-s3-api-compatibility-matrix--configuration)
+  * [6. Supported Platforms & Container Deployment](#6-supported-platforms--container-deployment)
+* [Sponsors & Design Partners](#sponsors--design-partners)
+* [License & Dual-Licensing](#license--dual-licensing)
+
+### Documentation & External Links
+
+* **Documentation:** [Step-by-Step Environments (Local, Docker, Server & VPC)](docs/DEPLOYMENT_ENVIRONMENTS.md) · [Getting Started](docs/GETTING_STARTED.md) · [CLI Reference](docs/CLI_REFERENCE.md) · [Bucket Imaging (`.asimg`)](docs/BUCKET_IMAGING.md) · [Production & `systemd`](docs/PRODUCTION_DEPLOY.md) · [Full Features](FEATURES.md)
+* **Official Portals:** [Website (`aetherial.online`)](https://aetherial.online) · [GitHub Sponsors](https://github.com) · [Commercial Licensing (`COMMERCIAL_LICENSE.md`)](COMMERCIAL_LICENSE.md)
+
+---
+
+## About Ætherial Storage
+
+**Ætherial Storage** (`aetherial-storage`) is a standalone, zero-dependency, **S3-compatible object storage engine** engineered to run on any operating system, bare-metal server, virtual machine, edge node, or cloud provider.
+
+Designed as an independent, universal storage product, it requires **no external metadata databases**, consumes **less than 15 MB of RAM at idle**, ships with its own **integrated CLI**, and handles **any type of binary payload**—from multi-gigabyte server disk snapshots and AI model weights to media assets, backups, documents, and encrypted shards.
+
+---
+
+## Features & Architectural Comparison
+
+**Ætherial Storage** is built for engineers, DevOps teams, and AI pipelines that need a **fast, deterministic, S3-compatible object store** without the operational weight of distributed clusters or JVM/Go runtimes.
+
+### What Makes It Stand Out
+
+* **Single Static Binary (< 10 MB RAM idle)**: Zero external databases, zero metadata daemons, zero config sprawl. Starts in **< 5 milliseconds**.
+* **Crash-Safe Atomic Writes**: Every `PutObject` writes to a temporary file, flushes via `fsync`, and atomically renames into place—guaranteeing zero partial or corrupted objects on power loss.
+* **Built-In Versioning & Instant Restore**: Overwriting or deleting an object automatically archives its previous state (`_versions/`). Recover any file in one command (`restore <bucket>/<key>`) without configuring complex lifecycle rules.
+* **Portable Bucket Imaging (`.asimg`)**: Package an entire bucket—including keys, byte sizes, original modification timestamps, and SHA-256 checksums—into a single `.asimg` file (`snapshot create`) and clone it bit-for-bit to any server (`snapshot restore`).
+* **Unified Server + Interactive CLI (`cli`)**: Manage buckets, run integrity audits (`verify`), benchmark disk throughput (`bench`), and control background daemons from a single executable.
+
+### Quick Comparison
+
+| Capability | Ætherial Storage | Traditional S3 Servers (e.g., MinIO) |
+| :--- | :--- | :--- |
+| **Deployment Footprint** | 1 static Rust binary (~8 MB) | Heavy runtime + multi-process overhead |
+| **Cold Start Time** | **< 5 ms** | Seconds |
+| **Portable Bucket Cloning** | Native `.asimg` single-file image | Requires external sync tools (`mc mirror`) |
+| **Zero-Config Object Restore** | Built-in (`restore <bucket>/<key>`) | Requires explicit bucket versioning setup |
+| **Interactive Console & Bench** | Built into the main binary (`cli`) | Separate client binary required |
+
+---
+
+## Quick Start & Environment Guides
 
 ### Linux / macOS
 
@@ -43,6 +99,182 @@ aetherial-storage cli
 * [Step-by-Step Guide: Local, Docker, Server & Cloud VPC](docs/DEPLOYMENT_ENVIRONMENTS.md)
 * [Production Deployment & `systemd` Guide](docs/PRODUCTION_DEPLOY.md)
 
+---
+
+## Universal Architecture & Specification
+
+### 1. Core Design Philosophy
+
+* **100% Provider-Agnostic:** Runs identically on any Linux, Windows, or macOS machine—whether on a local workstation, an air-gapped bare-metal server, a private VPC, or any cloud provider.
+* **Zero External Dependencies:** A single self-contained static executable. No JVM, no Go runtime, no external consensus cluster, and no metadata database (`etcd`, `PostgreSQL`, or `Cassandra`) to maintain.
+* **Payload-Agnostic Universal Storage:** Treats every object as an immutable, arbitrary byte stream. Stores server disk images (`.img`, `.qcow2`, `.raw`), compressed archives (`.tar.zst`, `.zip`), AI/ML checkpoints (`.safetensors`, `.onnx`), media files (`4K` video, audio, 3D assets), documents (`.pdf`, `.parquet`), and opaque containers (`.aetherial`, `.hercules`) with identical reliability.
+* **Full Self-Management via Built-In CLI:** Manages service lifecycle, buckets, objects, integrity audits, and full bucket cloning directly from the native `aetherial-storage` binary without requiring third-party CLI tools.
+
+### 2. System Architecture
+
+### 2.1 High-Level Data Flow & Process Architecture
+
+```text
++-----------------------------------------------------------------------+
+
+|                     CLIENTS & MANAGEMENT INTERFACES                   |
+|  [aetherial-storage CLI]   [S3 SDKs / HTTP Clients]   [Backup Tools]  |
++------------+------------------------+-----------------------+---------+
+
+             |                        |                       |
+             | (Local IPC / HTTP)     | (S3 API + SigV4)      | (Multipart)
+             v                        v                       v
++-----------------------------------------------------------------------+
+
+|              AETHERIAL-STORAGE SERVER (< 15 MB IDLE RAM)              |
+|  +-----------------------------------------------------------------+  |
+|  | Authentication & Security Layer:                                |  |
+|  |   - AWS Signature V4 (HMAC-SHA256 Header & Payload Signing)     |  |
+|  |   - Strict Path Traversal & Bucket Name Sanitization            |  |
+|  |   - Clock-Skew Replay Protection                                |  |
+|  +-----------------------------------------------------------------+  |
+|  | Object & Streaming Engine:                                      |  |
+|  |   - Single-Pass Streaming PUT / GET / HEAD / DELETE / LIST      |  |
+|  |   - Byte-Range Streaming (HTTP 206 Partial Content)             |  |
+|  |   - Parallel Multipart Upload & Server-Side Part Assembly       |  |
+|  +-----------------------------------------------------------------+  |
+|  | Crash-Safe Atomic Commit & Integrity Engine:                    |  |
+|  |   - Stage to `.tmp.<uuid>` -> `fsync()` -> Atomic OS Rename     |  |
+|  |   - Per-Object Checksum Verification & Bucket Snapshot Imaging  |  |
+|  +-----------------------------------------------------------------+  |
++-----------------------------------+-----------------------------------+
+                                    | (Direct Filesystem Syscalls)
+                                    v
++-----------------------------------------------------------------------+
+
+|                   ANY BLOCK / LOCAL FILESYSTEM VOLUME                 |
+|  <data_dir>/                                                          |
+|   ├── server-backups/                                                 |
+|   │    ├── prod-node-01-snapshot.qcow2                                |
+|   │    └── db-dump-2026-12-13.tar.zst                                 |
+|   ├── ai-models/                                                      |
+|   │    └── llama-weights-fp16.safetensors                             |
+|   └── app-assets/                                                     |
+|        └── media/2026/launch-4k.mp4                                   |
++-----------------------------------------------------------------------+
+```
+
+### 2.2 Crash-Safe Atomic Commit Protocol
+
+Every write operation (`PUT` or `CompleteMultipartUpload`) guarantees zero partial writes or corrupted files even under sudden power loss or `SIGKILL`:
+
+1. Incoming bytes stream directly into a hidden staging file (`.tmp.<uuid7>`) inside the target volume.
+2. Once the byte stream completes and checksums match, the engine issues a hardware `fsync()`.
+3. The staging file is atomically renamed to its final object key path via OS-level atomic rename (`rename` on POSIX / `MoveFileEx` on NTFS).
+4. Concurrent readers either see the previous complete version of the object or the newly committed complete version—never a half-written file.
+
+### 3. Universal Workload Capabilities
+
+### 3.1 Arbitrary File & Large-Object Handling
+
+* **Multipart Uploads (`CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`):** Enables reliable, resumable uploads of multi-gigabyte and multi-terabyte files (such as full VM/server snapshots or ML model weights) in parallel chunks.
+* **HTTP Byte-Range Reads (`Range: bytes=start-end`):** Allows video players, backup tools, and analytical engines to stream or read specific byte slices of large objects without downloading the entire file.
+* **Soft-Delete, Versioning & Point-in-Time Restore:** Optional bucket versioning retains historical revisions of overwritten or deleted objects so any file can be restored to a prior state.
+
+### 3.2 Portable Bucket Imaging & Exact Cloning (`.asimg`)
+
+`aetherial-storage` includes a native **Bucket Imaging Engine** designed for cold backups, air-gapped transfers, and zero-friction migration between servers or providers:
+
+* **Exact Image Creation (`snapshot create`):** Serializes an entire bucket—preserving every object key, exact byte payload, file size, `LastModified` timestamp, custom metadata headers, and cryptographic integrity hashes—into a single portable archive file (`.asimg`, with optional streaming compression).
+* **Exact Bucket Cloning (`snapshot restore`):** Restores a `.asimg` file onto another bucket on the same node or a remote `aetherial-storage` server, recreating the exact directory structure, byte sizes, and original timestamps with a final post-restore integrity verification.
+
+### 4. Native Built-In CLI
+
+`aetherial-storage` ships with a full-featured, self-contained CLI inside the single binary—eliminating any dependency on third-party tools like `aws-cli` for administration, data transfer, or disaster recovery.
+
+### 4.1 Service Lifecycle & Server Commands
+
+```bash
+# Run in foreground (Ctrl+C triggers clean WAL/stream drain and shutdown)
+aetherial-storage server --bind 0.0.0.0:9000 --data-dir ./storage_data
+
+# Background daemon lifecycle (local workstation or server)
+aetherial-storage start --bind 0.0.0.0:9000 --data-dir ./storage_data
+aetherial-storage status --data-dir ./storage_data
+aetherial-storage stop --data-dir ./storage_data
+
+# Install as an OS-managed always-on background service (Linux systemd / Windows Service)
+sudo aetherial-storage service install --bind 0.0.0.0:9000 --data-dir /var/lib/aetherial-storage
+```
+
+### 4.2 Bucket & Object Management Commands
+
+```bash
+# Create and list buckets
+aetherial-storage mb server-backups
+aetherial-storage ls
+
+# Upload any file (automatically uses parallel multipart for large files)
+aetherial-storage put ./vm-snapshot.qcow2 server-backups/2026/vm-snapshot.qcow2
+
+# List objects with exact byte size, timestamp, and checksum
+aetherial-storage ls server-backups/2026/
+
+# Download, restore, or delete objects
+aetherial-storage get server-backups/2026/vm-snapshot.qcow2 ./restored-vm.qcow2
+aetherial-storage restore server-backups/2026/vm-snapshot.qcow2 --version-id <id>
+aetherial-storage rm server-backups/2026/vm-snapshot.qcow2
+```
+
+### 4.3 Bucket Snapshot Imaging, Cloning & Verification
+
+```bash
+# Export an exact bit-for-bit portable image of an entire bucket (preserving dates, sizes, metadata)
+aetherial-storage snapshot create server-backups --out ./server-backups-2026-12-13.asimg
+
+# Clone / restore the exact bucket image onto another bucket or remote storage endpoint
+aetherial-storage snapshot restore ./server-backups-2026-12-13.asimg --target-bucket server-backups-clone
+
+# Verify checksums across every stored object on disk and inspect live node metrics
+aetherial-storage verify --data-dir ./storage_data
+aetherial-storage stats --data-dir ./storage_data
+```
+
+### 5. S3 API Compatibility Matrix & Configuration
+
+### 5.1 Supported S3 Operations
+
+* **Bucket Operations:** `CreateBucket`, `DeleteBucket`, `HeadBucket`, `ListBuckets`, `ListObjectsV2` (with `prefix`, `delimiter`, `max-keys`, and `continuation-token`).
+* **Object Operations:** `PutObject`, `GetObject` (including `Range` byte reads), `HeadObject`, `DeleteObject`, `DeleteObjects` (batch delete), `CopyObject` (server-side copy).
+* **Multipart Operations:** `CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`, `ListParts`.
+* **Authentication:** Standard **AWS Signature V4 (`HMAC-SHA256`)** compatible out of the box with `boto3`, `aws-sdk-rust`, `@aws-sdk/client-s3`, `minio-go`, `rclone`, and any S3-compatible backup agent.
+
+### 5.2 Environment Configuration & Capacity Guidelines
+
+* `AETHERIAL_S3_BIND`: Listen interface and port (default: `0.0.0.0:9000`).
+* `AETHERIAL_S3_DATA_DIR`: Target directory on any mounted disk or block volume (default: `./s3_data`).
+* `AETHERIAL_S3_ACCESS_KEY`: S3 Access Key ID.
+* `AETHERIAL_S3_SECRET_KEY`: S3 Secret Access Key.
+* **Storage Capacity & Filesystem:** Maximum capacity scales linearly with the underlying mounted volume(s). Formatting high-density volumes with **`XFS`** (or modern `ext4` / `ZFS` / `NTFS`) enables dynamic inode allocation for storing billions of small files alongside multi-terabyte server snapshots.
+
+### 6. Supported Platforms & Container Deployment
+
+### 6.1 Native Cross-Platform Releases
+
+* **Linux:** Static `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` binaries, plus `.deb` and `.rpm` packages.
+* **Windows:** Standalone `x86_64-pc-windows-msvc` (`.exe`) and `.msi` installer.
+* **macOS:** Universal / `aarch64-apple-darwin` and `x86_64-apple-darwin` binaries, plus Homebrew formula.
+* **Package Registry:** Direct source/binary build via `cargo install aetherial-storage`.
+
+### 6.2 Container Deployment (Docker / Podman / Kubernetes)
+
+```bash
+docker run -d --name aetherial-storage --restart unless-stopped \
+  -p 9000:9000 \
+  -v /path/to/storage_volume:/data \
+  -e AETHERIAL_S3_DATA_DIR=/data \
+  -e AETHERIAL_S3_ACCESS_KEY=your_access_key \
+  -e AETHERIAL_S3_SECRET_KEY=your_secret_key \
+  ghcr.io/aetherial-online/aetherial-storage:latest
+```
+
+---
+
 ## Official Sponsors & Design Partners
 
 Sponsors listed in [`SPONSORS.json`](SPONSORS.json) appear dynamically on the CLI startup banner across all installations. Become a sponsor at [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi).
@@ -51,4 +283,3 @@ Sponsors listed in [`SPONSORS.json`](SPONSORS.json) appear dynamically on the CL
 
 * **Open-Source Community Edition (`GNU AGPLv3`):** Free to download, inspect, audit, modify, and self-host under the terms of the **GNU Affero General Public License v3.0** (`LICENSE`). Any network-exposed or hosted derivative must disclose its complete corresponding source code under `AGPLv3`.
 * **Commercial / OEM License:** Required if you offer Ætherial Storage as a managed cloud/SaaS service without `AGPLv3` source disclosure or embed it in proprietary software. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or contact `info@aetherial.online`.
-

@@ -1,111 +1,33 @@
-# Ætherial Storage (`aetherial-storage`)
+﻿# Ætherial Storage (`aetherial-storage`)
 
-[![CI](https://github.com/aetherial-online/aetherial-storage/actions/workflows/ci.yml/badge.svg)](https://github.com/aetherial-online/aetherial-storage/actions/workflows/ci.yml)
-[![License: AGPL v3](https://badgen.net/badge/License/AGPLv3/blue)](./LICENSE)
-[![Commercial License](https://badgen.net/badge/Commercial/Available/purple)](./COMMERCIAL_LICENSE.md)
-[![Core: Rust](https://badgen.net/badge/Core/Rust/red)](https://rust-lang.org)
-[![Sponsor](https://badgen.net/badge/Sponsor/GitHub/pink?icon=github)](https://github.com/sponsors/FilippoSecchi)
+**Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage & Interactive CLI written in Rust.**
 
----
+Designed to run effortlessly anywhere—from local development laptops to bare-metal servers, edge appliances, and Docker containers—with zero external database or runtime dependencies.
 
-## Lightweight, Pure-Rust S3-Compatible Object Storage
+## Key Capabilities
+* **Full S3-Compatible HTTP API**: Bucket management (`CreateBucket`, `DeleteBucket`, `ListBuckets`, `ListObjectsV2`), atomic object operations (`PutObject`, `GetObject`, `HeadObject`, `DeleteObject`), **Server-Side `CopyObject`**, **HTTP Byte-Range (`206 Partial Content`)**, and **Multipart Upload** (`CreateMultipartUpload`, `UploadPart`, `CompleteMultipartUpload`, `AbortMultipartUpload`).
+* **AWS Signature V4 Authentication**: Built-in HMAC-SHA256 request verification (`AWS4-HMAC-SHA256`).
+* **Automatic Versioning & Restore**: Every overwritten or deleted object is archived automatically and recoverable with a single command (`restore <bucket>/<key>`).
+* **Portable Bucket Imaging & Exact Cloning (`.asimg`)**: Export entire buckets into single verifiable `.asimg` archives (`snapshot create`) and clone them bit-for-bit across machines preserving keys, sizes, modification timestamps, and SHA-256 digests (`snapshot restore`).
+* **Unified Interactive Console (`cli`)**: Run `aetherial-storage cli` for an interactive terminal prompt with ASCII banner, sponsor credits, live diagnostics (`verify`, `stats`, `bench`), and daemon lifecycle controls (`start`, `stop`, `status`, `service install`).
 
-**Ætherial Storage** is a fast, dependency-free, S3-compatible object storage written in 100% safe Rust. Built as a clean drop-in replacement for local development, edge servers, and self-hosted workloads following MinIO's Docker image deprecation.
+## Documentation
+* [Getting Started & End-to-End Walkthrough](docs/GETTING_STARTED.md)
+* [Complete CLI Reference](docs/CLI_REFERENCE.md)
+* [Bucket Imaging & Exact Cloning (`.asimg`)](docs/BUCKET_IMAGING.md)
+* [Production Deployment & `systemd` Guide](docs/PRODUCTION_DEPLOY.md)
 
----
-
-
----
-
-## Table of Contents
-
-1. [Why This Project Exists](#why-this-project-exists)
-2. [How It Works (Core Primitives)](#how-it-works-core-primitives)
-3. [Features](#features)
-4. [Real-World Use Cases](#real-world-use-cases)
-5. [Build & Installation](#build--installation)
-6. [Licensing & Commercial Use](#licensing--commercial-use)
-7. [Support & Sponsorships](#support--sponsorships)
-
----
-
-## Why This Project Exists
-
-Designed to bypass the resource overhead of heavy JVM/Go clusters or deprecated Docker alternatives, Ætherial Storage operates as a single memory-safe binary starting in milliseconds with minimal idle RAM usage and no external metadata database requirements.
-
----
-
-## How It Works (Core Primitives)
-
-1. **AWS Signature V4 Authentication (`HMAC-SHA256`):** Out-of-the-box compatibility with standard tools like `aws-cli`, `boto3`, and `object_store`.
-2. **Async HTTP Core (`Axum + Tokio`):** High-throughput, non-blocking request handling.
-3. **Crash-Safe Atomic Commits:** Uses temporary staging files with atomic POSIX/NTFS renames to prevent partial reads or data corruption.
-4. **Database-Free Filesystem Layout:** • Maps buckets and keys directly onto local or mounted NVMe/SSD block storage.
-
----
-
-## Features
-
-- **100% Memory-Safe Rust:** Zero garbage collection pauses, tiny memory footprint (< 15 MB RAM idle).
-- **AWS Signature V4 Authentication:** Works out-of-the-box with `aws-cli`, `boto3`, `aws-sdk-rust`, and `object_store`.
-- **Atomic Writes & Path Traversal Protection:** Crash-safe temporary-file-and-rename commits with strict path sanitization.
-- **Single Binary or Docker:** Deploy anywhere in seconds.
-
----
-
-## Real-World Use Cases
-
-- **Local Development & CI/CD:** Instant MinIO replacement via Docker Compose.
-- **Bare-Metal & Cloud Backends:** High-throughput object storage over NVMe or cloud block volumes (see Deployment & Block Storage Guides).
-- **Edge & Air-Gapped Deployments:** Single static binary with zero runtime dependencies.
-- **Primary Storage for Hercules:** Acts as an S3 target for encrypted .hercules shards.
-
----
-
-## Build & Installation
-
-### Prerequisites
-
-**Rust Toolchain (`1.75+`):** Install via [rustup.rs](https://rustup.rs)
-
-### 1. Docker Compose (Fastest)
-
+## Quick Start
 ```bash
-git clone https://github.com/aetherial-online/aetherial-storage
-cd aetherial-storage
-docker compose up -d
+# Start the foreground S3-compatible server on 127.0.0.1:9000
+aetherial-storage server
+
+# Or launch the interactive console
+aetherial-storage cli
 ```
 
-### 2. Build From Source (Rust)
+## Official Sponsors & Design Partners
+Support the development of open-source Ætherial infrastructure via [GitHub Sponsors](https://github.com). Active sponsors can also be displayed directly in the CLI startup banner via `SPONSORS.json`.
 
-```bash
-git clone https://github.com
-cd aetherial-storage
-cargo build --release
-./target/release/aetherial-storage
-```
-
-### Configuration Environment Variables
-
-```bash
-AETHERIAL_S3_BIND - Bind address and port (default: 0.0.0.0:9000)
-AETHERIAL_S3_DATA_DIR - Storage directory path (default: ./s3_data)
-AETHERIAL_S3_ACCESS_KEY - S3 Access Key ID (default: aetherialadmin)
-AETHERIAL_S3_SECRET_KEY - S3 Secret Access Key (default: aetherialsecret)
-```
-
----
-
-## Licensing & Commercial Use
-
-`aetherial-storage` is dual-licensed:
-
-* **Open Source (`AGPL-3.0-only`):** Free for open-source projects, academic research, and personal non-commercial testing. Under AGPLv3, if you run this library over a network (including commercial SaaS backends or serverless APIs), you must release the complete source code of your application under AGPLv3.
-* **Commercial License (Proprietary / Closed-Source SaaS):** Allows you to embed `aetherial-storage` inside proprietary products and commercial SaaS platforms **without** open-sourcing your codebase. See [`COMMERCIAL_LICENSE.md`](./COMMERCIAL_LICENSE.md) or contact `licensing@aetherial.online`.
-
----
-
-## Support & Sponsorships
-
-* ❤️ **Sponsor on GitHub:** Click the **Sponsor** button at the top of this repository (`https://github.com/aetherial-online/aetherial-storage`) — Commercial Sponsor tiers automatically include a proprietary license.
-<!-- * 🚀 **Need Full-Stack Scale-to-Zero Database Isolation?** `aetherial-storage` was extracted from **[Aetherial](https://aetherial.online)** — our stateless, zero-knowledge storage fabric that hydrates physically isolated, `AES-256-GCM` encrypted tenant databases in `<2ms` (`0 MB` idle RAM) and supports `1ms` GDPR crypto-shredding. -->
+## License
+Licensed under the **Apache License 2.0**. See [LICENSE](LICENSE) for details.

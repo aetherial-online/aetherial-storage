@@ -71,13 +71,11 @@ fn print_sponsors() {
         for s in list {
             let name = s.get("name").and_then(|v| v.as_str()).unwrap_or("Sponsor");
             let url = s.get("url").and_then(|v| v.as_str()).unwrap_or("");
-            println!("    â˜… {}  ({})", name, url);
+            println!("    Ã¢Ëœâ€¦ {}  ({})", name, url);
         }
         return;
     }
-    println!(
-        "  Official Sponsors & Design Partners: [Your Brand Here -> https://https://github.com]"
-    );
+    println!("  Official Sponsors & Design Partners: [Your Brand Here -> https://github.com]");
 }
 
 pub fn print_command_list() {

@@ -10,6 +10,7 @@ $ExePath = Join-Path $InstallDir "aetherial-storage.exe"
 
 Write-Host "Downloading Ætherial Storage $Tag..."
 Invoke-WebRequest -Uri $Url -OutFile $ExePath
+Unblock-File -Path $ExePath
 
 $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($UserPath -notlike "*$InstallDir*") {
@@ -18,3 +19,4 @@ if ($UserPath -notlike "*$InstallDir*") {
 
 Write-Host "Installed aetherial-storage $Tag to $ExePath"
 Write-Host "Open a new terminal and run: aetherial-storage cli"
+

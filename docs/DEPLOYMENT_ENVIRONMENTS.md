@@ -11,13 +11,13 @@ This guide walks through exact, copy-pasteable setups for every environment.
 * **macOS / Linux:**
 
 ```bash
-curl -fsSL https://https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.sh | sh
+curl -fsSL https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.sh | sh
 ```
 
 * **Windows (PowerShell):**
 
 ```powershell
-irm https://https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.ps1 | iex
+irm https://githubusercontent.com/aetherial-online/aetherial-storage/main/install.ps1 | iex
 ```
 
 ### 2. Start the S3 Server & Interactive Console
@@ -87,7 +87,7 @@ echo '/dev/sdb /var/lib/aetherial-storage xfs defaults,noatime 0 2' | sudo tee -
 ### 2. Install the Official Binary & Create Service User
 
 ```bash
-curl -fsSL https://https://githubusercontent.com/install.sh | sh
+curl -fsSL https://githubusercontent.com/install.sh | sh
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin aetherial
 sudo chown -R aetherial:aetherial /var/lib/aetherial-storage
 ```
@@ -138,4 +138,5 @@ Run a daily cron job to export an exact, SHA-256 verified `.asimg` clone of your
 ```bash
 AETHERIAL_S3_DATA_DIR=/var/lib/aetherial-storage aetherial-storage snapshot create prod-data /backups/prod-data-\$(date +%F).asimg
 ```
+
 

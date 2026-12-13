@@ -29,7 +29,7 @@ async fn main() {
     let cfg = StorageConfig::from_env();
     let engine =
         FsObjectEngine::new(cfg.data_dir.clone()).expect("Failed to initialize storage directory");
-    let bind_addr = cfg.bind_addr.clone();
+    let bind_addr = cfg.bind_addr;
     let state = Arc::new(AppState { cfg, engine });
 
     let app = Router::new()

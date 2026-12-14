@@ -20,12 +20,12 @@
   * [4. Native Built-In CLI](#4-native-built-in-cli)
   * [5. S3 API Compatibility Matrix & Configuration](#5-s3-api-compatibility-matrix--configuration)
   * [6. Supported Platforms & Container Deployment](#6-supported-platforms--container-deployment)
-* [Sponsors & Design Partners](#sponsors--design-partners)
-* [License & Dual-Licensing](#license--dual-licensing)
+* [Sponsors & Design Partners](#official-sponsors--design-partners)
+* [License & Dual-Licensing](#dual-licensing-gnu-agplv3--commercial-license)
 
 ---
 
-## 🎯 About Ætherial Storage
+## About Ætherial Storage
 
 **Ætherial Storage** (`aetherial-storage`) is a standalone, zero-dependency, **S3-compatible object storage engine** engineered to run on any operating system, bare-metal server, virtual machine, edge node, or cloud provider.
 
@@ -33,7 +33,7 @@ Designed as an independent, universal storage product, it requires **no external
 
 ---
 
-## ✨ Features & Architectural Comparison
+## Features & Architectural Comparison
 
 **Ætherial Storage** is built for engineers, DevOps teams, and AI pipelines that need a **fast, deterministic, S3-compatible object store** without the operational weight of distributed clusters or JVM/Go runtimes.
 
@@ -57,7 +57,7 @@ Designed as an independent, universal storage product, it requires **no external
 
 ---
 
-## ✅ Quick Start
+## Quick Start
 
 ### Linux / macOS
 
@@ -84,7 +84,7 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 ---
 
-## 🖥️ CLI Reference
+## CLI Reference
 
 Every command can be executed either directly from your system shell (`aetherial-storage <command>`) or inside the interactive REPL console (`aetherial-storage cli`).
 
@@ -122,7 +122,7 @@ Every command can be executed either directly from your system shell (`aetherial
 
 ---
 
-## 🔰 Tutorials
+## Tutorials
 
 ### Local Environment Setup
 
@@ -146,7 +146,7 @@ Every command can be executed either directly from your system shell (`aetherial
 
 ---
 
-## 📐 Architecture & Specification
+## Architecture & Specification
 
 ### 1. Core Design Philosophy
 
@@ -316,12 +316,12 @@ docker run -d --name aetherial-storage --restart unless-stopped \
 
 ---
 
-## ❤️ Official Sponsors & Design Partners
+## Official Sponsors & Design Partners
 
 Become a sponsor at [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi).
 Sponsors appear dynamically on the CLI startup banner across all installations.
 
-## 📌 Dual-Licensing (GNU AGPLv3 + Commercial License)
+## Dual-Licensing (GNU AGPLv3 + Commercial License)
 
 * **Open-Source Community Edition (`GNU AGPLv3`):** Free to download, inspect, audit, modify, and self-host under the terms of the **GNU Affero General Public License v3.0** (`LICENSE`). Any network-exposed or hosted derivative must disclose its complete corresponding source code under `AGPLv3`.
 * **Commercial / OEM License:** Required if you offer Ætherial Storage as a managed cloud/SaaS service without `AGPLv3` source disclosure or embed it in proprietary software. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or contact `info@aetherial.online`.

@@ -318,8 +318,19 @@ docker run -d --name aetherial-storage --restart unless-stopped \
 
 ## Official Sponsors & Design Partners
 
+Ætherial Storage is made possible by our sponsors and commercial licensees. Become a sponsor on [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi) to unlock commercial licensing, priority support, cumulative `AETH` credits, and have your brand featured here and inside the CLI startup banner.
+
+### 🏆 Official Design Partners & Enterprise Sponsors
+
+[Become our first Official Design Partner](https://github.com/sponsors/FilippoSecchi)
+
+### 🏢 Commercial Business & Startup Sponsors
+
+[Become a Commercial Sponsor](https://github.com/sponsors/FilippoSecchi)
+
+👉 **View all Individual Supporters, Believers, Insiders, and One-Time Backers in [BACKERS.md](BACKERS.md).**
+
 Become a sponsor at [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi).
-Sponsors appear dynamically on the CLI startup banner across all installations.
 
 ## Dual-Licensing (GNU AGPLv3 + Commercial License)
 

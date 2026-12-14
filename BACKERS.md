@@ -2,7 +2,7 @@
 
 Thank you to all the companies and individuals supporting the development of **Ætherial Storage** and the open-source **Ætherial** ecosystem!
 
-To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub Sponsors](https://github.com)**.
+To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)**.
 
 ---
 
@@ -13,7 +13,7 @@ To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub 
 
 | Partner | Website |
 | :--- | :--- |
-| *Spot Available — [Become our first Official Design Partner](https://github.com)* | `https://aetherial.online` |
+| *Spot Available — [Become our first Official Design Partner](https://github.com/sponsors/FilippoSecchi)* | `https://aetherial.online` |
 
 ---
 
@@ -22,39 +22,47 @@ To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub 
 
 | Company | Website |
 | :--- | :--- |
-| *Spot Available — [Become a Commercial Enterprise Sponsor](https://github.com)* | `https://aetherial.online` |
+| *Spot Available — [Become a Commercial Enterprise Sponsor](https://github.com/sponsors/FilippoSecchi)* | `https://aetherial.online` |
 
 ---
 
-### 3. Commercial Business & Startup Sponsors (`$299 / month` & `$99 / month`)
-*Commercial licensees building closed-source software and SaaS products powered by Ætherial engines.*
+### 3. Commercial Business Sponsors (`$299 / month`)
+*Commercial License for Growing Companies & SaaS Platforms (up to 50 developers).*
 
 | Company | Tier | Website |
 | :--- | :--- | :--- |
-| *Spot Available — [Become a Commercial Sponsor](https://github.com)* | Commercial | `https://aetherial.online` |
+| *Spot Available — [Become a Commercial Sponsor](https://github.com/sponsors/FilippoSecchi)* | Commercial | `https://aetherial.online` |
 
 ---
+
+### 4. Commercial Basic Sponsors (`$99 / month`)
+*Commercial License for Indie Makers & Startups (up to 10 developers).*
+
+| Company | Tier | Website |
+| :--- | :--- | :--- |
+| *Spot Available — [Become a Commercial Sponsor](https://github.com/sponsors/FilippoSecchi)* | Commercial | `https://aetherial.online` |
+
 
 ## 🤝 Individual & Company Community Tiers
 
 ### 4. 💚 Insiders (`$49 / month`)
 *Inner circle backers shaping the roadmap with early access and specialist certifications.*
 
-* *Be the first Insider — [Join on GitHub Sponsors](https://github.com)*
+* *Be the first Insider — [Join on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*
 
 ---
 
 ### 5. 🚀 Believers (`$15 / month`)
 *Early adopters supporting pre-releases, tutorials, and issue triage.*
 
-* *Be the first Believer — [Join on GitHub Sponsors](https://github.com)*
+* *Be the first Believer — [Join on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*
 
 ---
 
 ### 6. ☕ Supporters (`$5 / month`)
 *Community supporters funding daily R&D, testing, and open-source maintenance.*
 
-* *Be the first Supporter — [Join on GitHub Sponsors](https://github.com)*
+* *Be the first Supporter — [Join on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*
 
 ---
 
@@ -62,4 +70,4 @@ To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub 
 
 Thank you to everyone who has contributed a one-time sponsorship to fuel benchmarks, documentation, and cloud testing!
 
-* *Your Name or Handle — [Send a One-Time Tip on GitHub Sponsors](https://github.com)*
+* *Your Name or Handle — [Send a One-Time Tip on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*

@@ -1,0 +1,167 @@
+openapi: 3.1.0
+
+info:
+  title: Ætherial Storage S3-Compatible HTTP API
+  version: 1.0.0
+  description: Zero-dependency, S3-compatible object storage HTTP API supporting AWS Signature V4, streaming object transfers, HTTP 206 byte-range reads, server-side copy, and multipart uploads.
+
+servers:
+  - url: http://127.0.0.1:9000
+    description: Local or Private VPC Storage Node
+
+security:
+  - AwsSigV4: []
+
+components:
+  securitySchemes:
+    AwsSigV4:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: AWS4-HMAC-SHA256 Credential=..., SignedHeaders=..., Signature=...
+
+paths:
+  /:
+    get:
+      summary: List all buckets (`ListBuckets`)
+      responses:
+        "200":
+          description: XML `ListAllMyBucketsResult`
+          content:
+            application/xml: {}
+        "403":
+          description: Invalid or expired AWS Signature V4
+
+  /{bucket}:
+    parameters:
+      - name: bucket
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: "^[a-z0-9.-]{1,63}$"
+    put:
+      summary: Create a bucket (`CreateBucket`)
+      responses:
+        "200":
+          description: Bucket created
+        "400":
+          description: Invalid bucket name
+    delete:
+      summary: Delete an empty bucket (`DeleteBucket`)
+      responses:
+        "204":
+          description: Bucket deleted
+        "409":
+          description: Bucket not empty or does not exist
+    head:
+      summary: Check bucket existence (`HeadBucket`)
+      responses:
+        "200":
+          description: Bucket exists
+        "404":
+          description: NoSuchBucket
+    get:
+      summary: List objects in bucket (`ListObjectsV2`)
+      parameters:
+        - name: prefix
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: XML `ListBucketResult`
+          content:
+            application/xml: {}
+
+  /{bucket}/{key}:
+    parameters:
+      - name: bucket
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 1024
+    put:
+      summary: Upload object, copy object, or upload multipart chunk
+      parameters:
+        - name: x-amz-copy-source
+          in: header
+          required: false
+          schema:
+            type: string
+          description: Format `/<source_bucket>/<source_key>` for server-side `CopyObject`
+        - name: uploadId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: partNumber
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        content:
+          application/octet-stream: {}
+      responses:
+        "200":
+          description: Object or part committed atomically (returns `ETag` header or `CopyObjectResult` XML)
+    get:
+      summary: Download full object or byte slice (`GetObject` / HTTP 206)
+      parameters:
+        - name: Range
+          in: header
+          required: false
+          schema:
+            type: string
+            example: bytes=0-1048575
+      responses:
+        "200":
+          description: Full binary payload (`Accept-Ranges: bytes`, `ETag`)
+        "206":
+          description: Partial byte range (`Content-Range: bytes start-end/total`)
+        "416":
+          description: Requested range not satisfiable
+    head:
+      summary: Retrieve object metadata (`HeadObject`)
+      responses:
+        "200":
+          description: Returns `Content-Length`, `ETag`, and `Accept-Ranges: bytes`
+    post:
+      summary: Initiate or complete Multipart Upload
+      parameters:
+        - name: uploads
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Present to initiate multipart upload (`POST /{bucket}/{key}?uploads`)
+        - name: uploadId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Present to assemble parts atomically (`POST /{bucket}/{key}?uploadId=...`)
+      responses:
+        "200":
+          description: Returns `InitiateMultipartUploadResult` or `CompleteMultipartUploadResult` XML
+    delete:
+      summary: Delete object (archives version) or abort Multipart Upload
+      parameters:
+        - name: uploadId
+          in: query
+          required: false
+          schema:
+            type: string
+          description: If provided, aborts and cleans up staged multipart chunks
+      responses:
+        "204":
+          description: Object archived/removed or multipart upload aborted

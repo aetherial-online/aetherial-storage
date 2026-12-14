@@ -2,6 +2,9 @@
 
 **Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage & Interactive CLI written in Rust.**
 
+[![CI](https://github.com/aetherial-online/aetherial-storage/actions/workflows/ci.yml/badge.svg)](https://github.com/aetherial-online/aetherial-storage/actions/workflows/ci.yml)
+[![Release v1.0.0 Matrix](https://github.com/aetherial-online/aetherial-storage/actions/workflows/release.yml/badge.svg)](https://github.com/aetherial-online/aetherial-storage/actions/workflows/release.yml)
+
 ---
 
 ## Navigation
@@ -81,6 +84,22 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 * **Native installs (`curl` / `irm`):** Download the binary only. Run `aetherial-storage server` to expose the S3 HTTP API on port `9000`, and `aetherial-storage cli` to manage buckets, snapshots, and diagnostics interactively.
 * **Docker (`docker run`):** Automatically starts the S3 server in the background. Attach to the interactive console anytime with `docker exec -it aetherial-storage aetherial-storage cli`.
+
+### OpenAPI Specification (`S3-Compatible HTTP API`)
+
+Download or inspect the full OpenAPI 3.1 schema: **[`docs/openapi.yaml`](docs/openapi.yaml)**
+
+To preview the interactive Swagger UI documentation locally in your browser:
+
+```bash
+# Linux / macOS
+docker run --rm -p 8080:8080 -e SWAGGER_JSON=/docs/openapi.yaml -v "$(pwd)/docs:/docs" swaggerapi/swagger-ui
+
+# Windows (PowerShell)
+docker run --rm -p 8080:8080 -e SWAGGER_JSON=/docs/openapi.yaml -v "${PWD}/docs:/docs" swaggerapi/swagger-ui
+```
+
+Once running, open **`http://localhost:8080`** in your browser to explore and test every endpoint interactively.
 
 ---
 
@@ -208,6 +227,73 @@ Every write operation (`PUT` or `CompleteMultipartUpload`) guarantees zero parti
 2. Once the byte stream completes and checksums match, the engine issues a hardware `fsync()`.
 3. The staging file is atomically renamed to its final object key path via OS-level atomic rename (`rename` on POSIX / `MoveFileEx` on NTFS).
 4. Concurrent readers either see the previous complete version of the object or the newly committed complete version—never a half-written file.
+
+### 2.3 Advanced Architecture Diagram
+
+Complete Architecture Diagram showing Request Lifecycle, Streaming, Atomic Commit & .asimg Engine
+
+```text
+====================================================================================================
+                               AETHERIAL-STORAGE v1.0.0 ARCHITECTURE
+====================================================================================================
+
+  [ S3 SDKs / HTTP Clients ]                     [ Unified Binary CLI (`aetherial-storage`) ]
+  (boto3, aws-cli, rclone,                       (cli REPL, mb/put/get/rm/restore, verify,
+   aws-sdk-rust, curl)                            snapshot create/restore, bench, service)
+              |                                                       |
+              |  HTTP/1.1 & HTTP/2 (Port 9000)                        |  Direct Engine / FS Calls
+              v                                                       v
++--------------------------------------------------------------------------------------------------+
+|  AXUM ASYNC HTTP ROUTER  (`src/main.rs` & `src/handlers.rs`)                                     |
+|  * Graceful Shutdown (`SIGINT`/`SIGTERM` stream drain)                                           |
+|  * Query & Header Extraction (`?prefix=`, `?uploads`, `?uploadId=`, `?partNumber=`, `Range:`)    |
++------------------------------------------------+-------------------------------------------------+
+                                                 |
+                                                 v
++--------------------------------------------------------------------------------------------------+
+|  SECURITY & AUTHENTICATION GATEWAY (`src/auth_sigv4.rs` & `src/storage_fs.rs`)                   |
+|  1. AWS Signature V4 (`AWS4-HMAC-SHA256`) constant-time (`subtle`) signature verification        |
+|  2. Anti-Replay Clock-Skew Window Check (`x-amz-date`)                                           |
+|  3. Strict Bucket & Key Sanitizer (Blocks `../`, `\`, null bytes, `_multipart/`, `_versions/`)   |
++------------------------------------------------+-------------------------------------------------+
+                                                 |
+                       +-------------------------+-------------------------+
+                       |                                                   |
+                       v                                                   v
++---------------------------------------------+   +------------------------------------------------+
+|  STREAMING & MULTIPART ENGINE               |   |  BUCKET IMAGING & CLONING ENGINE (`.asimg`)    |
+|  (`src/storage_fs.rs` & `src/s3_xml.rs`)    |   |  (`src/snapshot.rs`)                           |
+|  * Single-Pass `PUT` / `GET` / `HEAD`       |   |  * Header: `ASIMG\x01` + 8B Manifest Len (LE)  |
+|  * Byte-Range `HTTP 206` (`seek` + slice)   |   |  * JSON Manifest (Keys, Sizes, Unix mtime,     |
+|  * Server-Side `CopyObject`                 |   |    per-object `SHA-256` digests & offsets)     |
+|  * Parallel `Multipart Upload` staging:     |   |  * Bit-for-bit Restore + `FileTimes` sync      |
+|      `<bucket>/_multipart/<uploadId>/`      |   +------------------------------------------------+
+|      `part_000001.bin` .. `part_N.bin`      |
++----------------------+----------------------+
+                       |
+                       v
++--------------------------------------------------------------------------------------------------+
+|  CRASH-SAFE ATOMIC COMMIT & VERSIONING PROTOCOL (`FsObjectEngine`)                               |
+|                                                                                                  |
+|   [Existing Object?] --Yes--> Archive to `<bucket>/_versions/<key>/<uuid7>.ver`(Instant Restore) |
+|          |                                                                                       |
+|          v                                                                                       |
+|   [Write Bytes] ---> `<bucket>/<key>.tmp_<uuid7>` ---> Hardware `fsync()` ---> Atomic OS Rename  |
++------------------------------------------------+-------------------------------------------------+
+                                                 |
+                                                 v
++--------------------------------------------------------------------------------------------------+
+|  UNDERLYING FILESYSTEM / BLOCK STORAGE (`AETHERIAL_S3_DATA_DIR`, Recommended: XFS / NVMe)        |
+|                                                                                                  |
+|  <data_dir>/                                                                                     |
+|   ├── aetherial-storage.pid               (Background daemon PID tracking)                       |
+|   ├── sponsors_cache.json                 (Cached remote sponsor feed)                           |
+|   └── <bucket-name>/                                                                             |
+|        ├── dir/object.bin                 (Committed immutable object)                           |
+|        ├── _multipart/<uploadId>/         (In-flight parallel upload chunks)                     |
+|        └── _versions/<key>/<uuid7>.ver    (Automatic point-in-time recovery revisions)           |
++--------------------------------------------------------------------------------------------------+
+```
 
 ### 3. Universal Workload Capabilities
 

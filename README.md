@@ -23,27 +23,9 @@
 * [Sponsors & Design Partners](#sponsors--design-partners)
 * [License & Dual-Licensing](#license--dual-licensing)
 
-### Tutorials
+---
 
-### Local Environment Setup
-* [01. Local Setup on Windows (PowerShell & Background Daemon)](docs/tutorials/01-local-windows.md)
-* [02. Local Setup on macOS (Apple Silicon, Intel & Docker Desktop)](docs/tutorials/02-local-macos.md)
-* [03. Local Setup on Linux (Desktop, Workstation & Docker Compose)](docs/tutorials/03-local-linux.md)
-
-### Production Infrastructure & Block Storage
-* [04. Production Server, Cloud VPC, `systemd` & Caddy HTTPS Setup](docs/tutorials/04-server-and-vpc-setup.md)
-* [05. Mounting External Block Storage (`XFS`/`ext4`, Scaleway, AWS EBS, Hetzner)](docs/tutorials/05-mounting-external-block-storage.md)
-
-### Storage Operations, CLI, Snapshots & SDKs
-* [06. Creating, Updating & Managing Buckets and Objects](docs/tutorials/06-buckets-and-objects.md)
-* [07. Complete Guide to the Internal CLI & OS Service Lifecycle](docs/tutorials/07-internal-cli-and-service-commands.md)
-* [08. Bucket Snapshots (`.asimg`), Cross-Instance Restore & `cron`](docs/tutorials/08-snapshots-and-cross-instance-restore.md)
-* [09. Hash Verification (`SHA-256`), Versioning Restore & Benchmarks](docs/tutorials/09-integrity-versioning-and-benchmarks.md)
-* [10. Environment Variables (`AETHERIAL_S3_*`) & Custom Branding](docs/tutorials/10-environment-variables-and-branding.md)
-* [11. Connecting External S3 SDKs & Tools (`boto3`, `aws-cli`, `rclone`)](docs/tutorials/11-s3-sdks-and-client-tools.md)
-
-
-## About Ætherial Storage
+## 🎯 About Ætherial Storage
 
 **Ætherial Storage** (`aetherial-storage`) is a standalone, zero-dependency, **S3-compatible object storage engine** engineered to run on any operating system, bare-metal server, virtual machine, edge node, or cloud provider.
 
@@ -51,7 +33,7 @@ Designed as an independent, universal storage product, it requires **no external
 
 ---
 
-## Features & Architectural Comparison
+## ✨ Features & Architectural Comparison
 
 **Ætherial Storage** is built for engineers, DevOps teams, and AI pipelines that need a **fast, deterministic, S3-compatible object store** without the operational weight of distributed clusters or JVM/Go runtimes.
 
@@ -75,7 +57,7 @@ Designed as an independent, universal storage product, it requires **no external
 
 ---
 
-## Quick Start
+## ✅ Quick Start
 
 ### Linux / macOS
 
@@ -102,7 +84,7 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 ---
 
-## CLI Reference
+## 🖥️ CLI Reference
 
 Every command can be executed either directly from your system shell (`aetherial-storage <command>`) or inside the interactive REPL console (`aetherial-storage cli`).
 
@@ -140,29 +122,31 @@ Every command can be executed either directly from your system shell (`aetherial
 
 ---
 
-## Tutorials
+## 🔰 Tutorials
 
 ### Local Environment Setup
 
-* [1. Local Setup on Windows (PowerShell & Background Service)](docs/tutorials/01-local-windows.md)
-* [2. Local Setup on macOS (Apple Silicon & Intel)](docs/tutorials/02-local-macos.md)
-* [3. Local Setup on Linux (Desktop & Workstation)](docs/tutorials/03-local-linux.md)
+* [01. Local Setup on Windows (PowerShell & Background Daemon)](docs/tutorials/01-local-windows.md)
+* [02. Local Setup on macOS (Apple Silicon, Intel & Docker Desktop)](docs/tutorials/02-local-macos.md)
+* [03. Local Setup on Linux (Desktop, Workstation & Docker Compose)](docs/tutorials/03-local-linux.md)
 
-### Production Infrastructure & Cloud VPC
+### Production Infrastructure & Block Storage
 
-* [4. Recommended Servers, Disk Filesystems (`XFS`/`ZFS`) & Cloud VPC Setup](docs/tutorials/04-server-and-vpc-setup.md)
+* [04. Production Server, Cloud VPC, `systemd` & Caddy HTTPS Setup](docs/tutorials/04-server-and-vpc-setup.md)
+* [05. Mounting External Block Storage (`XFS`/`ext4`, Scaleway, AWS EBS, Hetzner)](docs/tutorials/05-mounting-external-block-storage.md)
 
-### Storage Operations, Migration & Security
+### Storage Operations, CLI, Snapshots & SDKs
 
-* [5. Creating, Updating & Managing Buckets and Objects](docs/tutorials/05-buckets-and-objects.md)
-* [6. Creating `.asimg` Snapshots & Restoring onto a Different Instance](docs/tutorials/06-snapshots-and-cross-instance-restore.md)
-* [7. Verifying SHA-256 Hashes, Integrity Audits & Object Restore](docs/tutorials/07-integrity-hash-and-versioning.md)
-* [8. Environment Variables Reference (`AETHERIAL_S3_*`)](docs/tutorials/08-environment-variables.md)
-
+* [06. Creating, Updating & Managing Buckets and Objects](docs/tutorials/06-buckets-and-objects.md)
+* [07. Complete Guide to the Internal CLI & OS Service Lifecycle](docs/tutorials/07-internal-cli-and-service-commands.md)
+* [08. Bucket Snapshots (`.asimg`), Cross-Instance Restore & `cron`](docs/tutorials/08-snapshots-and-cross-instance-restore.md)
+* [09. Hash Verification (`SHA-256`), Versioning Restore & Benchmarks](docs/tutorials/09-integrity-versioning-and-benchmarks.md)
+* [10. Environment Variables (`AETHERIAL_S3_*`) & Custom Branding](docs/tutorials/10-environment-variables-and-branding.md)
+* [11. Connecting External S3 SDKs & Tools (`boto3`, `aws-cli`, `rclone`)](docs/tutorials/11-s3-sdks-and-client-tools.md)
 
 ---
 
-## Architecture & Specification
+## 📐 Architecture & Specification
 
 ### 1. Core Design Philosophy
 
@@ -332,11 +316,12 @@ docker run -d --name aetherial-storage --restart unless-stopped \
 
 ---
 
-## Official Sponsors & Design Partners
+## ❤️ Official Sponsors & Design Partners
 
-Sponsors listed in [`SPONSORS.json`](SPONSORS.json) appear dynamically on the CLI startup banner across all installations. Become a sponsor at [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi).
+Become a sponsor at [GitHub Sponsors](https://github.com/sponsors/FilippoSecchi).
+Sponsors appear dynamically on the CLI startup banner across all installations.
 
-## Dual-Licensing (GNU AGPLv3 + Commercial License)
+## 📌 Dual-Licensing (GNU AGPLv3 + Commercial License)
 
 * **Open-Source Community Edition (`GNU AGPLv3`):** Free to download, inspect, audit, modify, and self-host under the terms of the **GNU Affero General Public License v3.0** (`LICENSE`). Any network-exposed or hosted derivative must disclose its complete corresponding source code under `AGPLv3`.
 * **Commercial / OEM License:** Required if you offer Ætherial Storage as a managed cloud/SaaS service without `AGPLv3` source disclosure or embed it in proprietary software. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md) or contact `info@aetherial.online`.

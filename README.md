@@ -1,4 +1,4 @@
-﻿# Ætherial Storage (`aetherial-storage`)
+# Ætherial Storage (`aetherial-storage`)
 
 **Lightweight, Zero-Dependency, S3-Compatible Universal Object Storage & Interactive CLI written in Rust.**
 
@@ -11,8 +11,9 @@
 * [About Ætherial Storage](#about-ætherial-storage)
 * [Features & Architectural Comparison](#features--architectural-comparison)
 * [Quick Start](#quick-start)
+* [CLI Reference](#cli-reference)
 * [Tutorials](#tutorials)
-* [Universal Architecture & Specification](#universal-architecture--specification)
+* [Architecture & Specification](#architecture--specification)
   * [1. Core Design Philosophy](#1-core-design-philosophy)
   * [2. System Architecture](#2-system-architecture)
   * [3. Universal Workload Capabilities](#3-universal-workload-capabilities)
@@ -22,12 +23,25 @@
 * [Sponsors & Design Partners](#sponsors--design-partners)
 * [License & Dual-Licensing](#license--dual-licensing)
 
-### Documentation & External Links
+### Tutorials
 
-* **Documentation:** [Step-by-Step Environments (Local, Docker, Server & VPC)](docs/DEPLOYMENT_ENVIRONMENTS.md) · [Getting Started](docs/GETTING_STARTED.md) · [CLI Reference](docs/CLI_REFERENCE.md) · [Bucket Imaging (`.asimg`)](docs/BUCKET_IMAGING.md) · [Production & `systemd`](docs/PRODUCTION_DEPLOY.md) · [Full Features](FEATURES.md)
-* **Official Portals:** [Website (`aetherial.online`)](https://aetherial.online) · [GitHub Sponsors](https://github.com) · [Commercial Licensing (`COMMERCIAL_LICENSE.md`)](COMMERCIAL_LICENSE.md)
+### Local Environment Setup
+* [01. Local Setup on Windows (PowerShell & Background Daemon)](docs/tutorials/01-local-windows.md)
+* [02. Local Setup on macOS (Apple Silicon, Intel & Docker Desktop)](docs/tutorials/02-local-macos.md)
+* [03. Local Setup on Linux (Desktop, Workstation & Docker Compose)](docs/tutorials/03-local-linux.md)
 
----
+### Production Infrastructure & Block Storage
+* [04. Production Server, Cloud VPC, `systemd` & Caddy HTTPS Setup](docs/tutorials/04-server-and-vpc-setup.md)
+* [05. Mounting External Block Storage (`XFS`/`ext4`, Scaleway, AWS EBS, Hetzner)](docs/tutorials/05-mounting-external-block-storage.md)
+
+### Storage Operations, CLI, Snapshots & SDKs
+* [06. Creating, Updating & Managing Buckets and Objects](docs/tutorials/06-buckets-and-objects.md)
+* [07. Complete Guide to the Internal CLI & OS Service Lifecycle](docs/tutorials/07-internal-cli-and-service-commands.md)
+* [08. Bucket Snapshots (`.asimg`), Cross-Instance Restore & `cron`](docs/tutorials/08-snapshots-and-cross-instance-restore.md)
+* [09. Hash Verification (`SHA-256`), Versioning Restore & Benchmarks](docs/tutorials/09-integrity-versioning-and-benchmarks.md)
+* [10. Environment Variables (`AETHERIAL_S3_*`) & Custom Branding](docs/tutorials/10-environment-variables-and-branding.md)
+* [11. Connecting External S3 SDKs & Tools (`boto3`, `aws-cli`, `rclone`)](docs/tutorials/11-s3-sdks-and-client-tools.md)
+
 
 ## About Ætherial Storage
 
@@ -88,6 +102,44 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 ---
 
+## CLI Reference
+
+Every command can be executed either directly from your system shell (`aetherial-storage <command>`) or inside the interactive REPL console (`aetherial-storage cli`).
+
+## 1. Console & Help Commands
+
+* `cli`: Opens the interactive terminal console with banner, sponsor credits, and command prompt.
+* `help` / `list`: Displays the full list of supported commands and usage syntax.
+* `sponsors`: Prints active Sponsors and Design Partners loaded from `SPONSORS.json`.
+* `exit` / `quit`: Exits the interactive console cleanly.
+
+## 2. Server & Process Lifecycle
+
+* `server`: Starts the S3-compatible HTTP server in the foreground.
+* `start`: Spawns the storage server as a detached background daemon and writes `aetherial-storage.pid`.
+* `status`: Checks whether the background daemon is running and prints the active data directory.
+* `stop`: Sends a termination signal to the background daemon and cleans up its PID file.
+* `service install`: Outputs a ready-to-use `systemd` service unit configuration for always-on Linux deployments.
+
+## 3. Bucket & Object Operations
+
+* `mb <bucket>`: Creates a new storage bucket (lowercase alphanumeric, `-`, and `.`, up to 63 chars).
+* `rb <bucket>`: Deletes an empty bucket (automatically cleans up internal multipart/versioning metadata).
+* `ls [bucket]`: Lists all buckets when called without arguments, or lists all objects with byte size and ISO timestamp inside `<bucket>`.
+* `put <src_file> <bucket>/<key>`: Uploads any local file atomically (`.tmp` -> `fsync` -> atomic rename) and archives any previous version.
+* `get <bucket>/<key> <dst_file>`: Downloads an object from `<bucket>/<key>` to a local file path.
+* `rm <bucket>/<key>`: Removes an object while archiving its previous state inside `_versions/`.
+* `restore <bucket>/<key>`: Restores the most recently overwritten or deleted version of an object.
+
+## 4. Snapshots, Diagnostics & Benchmarks
+
+* `snapshot create <bucket> <out.asimg>`: Exports an entire bucket into a portable `.asimg` image preserving keys, byte sizes, timestamps, and SHA-256 hashes.
+* `snapshot restore <in.asimg> <target_bucket>`: Clones a `.asimg` image into `<target_bucket>`, verifying every SHA-256 hash and restoring original file modification times.
+* `verify` / `stats`: Scans every bucket and object on disk, verifies SHA-256 integrity, and prints total object and byte counts.
+* `bench`: Executes a built-in write throughput benchmark (`500 x 64 KB` atomic object writes) and reports elapsed milliseconds and `MB/s`.
+
+---
+
 ## Tutorials
 
 ### Local Environment Setup
@@ -110,7 +162,7 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 ---
 
-## Universal Architecture & Specification
+## Architecture & Specification
 
 ### 1. Core Design Philosophy
 
@@ -125,16 +177,13 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
 
 ```text
 +-----------------------------------------------------------------------+
-
 |                     CLIENTS & MANAGEMENT INTERFACES                   |
 |  [aetherial-storage CLI]   [S3 SDKs / HTTP Clients]   [Backup Tools]  |
 +------------+------------------------+-----------------------+---------+
-
              |                        |                       |
              | (Local IPC / HTTP)     | (S3 API + SigV4)      | (Multipart)
              v                        v                       v
 +-----------------------------------------------------------------------+
-
 |              AETHERIAL-STORAGE SERVER (< 15 MB IDLE RAM)              |
 |  +-----------------------------------------------------------------+  |
 |  | Authentication & Security Layer:                                |  |
@@ -155,7 +204,6 @@ docker run -d --name aetherial-storage -p 9000:9000 -v ./s3_data:/data ghcr.io/a
                                     | (Direct Filesystem Syscalls)
                                     v
 +-----------------------------------------------------------------------+
-
 |                   ANY BLOCK / LOCAL FILESYSTEM VOLUME                 |
 |  <data_dir>/                                                          |
 |   ├── server-backups/                                                 |

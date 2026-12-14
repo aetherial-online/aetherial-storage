@@ -138,5 +138,3 @@ Run a daily cron job to export an exact, SHA-256 verified `.asimg` clone of your
 ```bash
 AETHERIAL_S3_DATA_DIR=/var/lib/aetherial-storage aetherial-storage snapshot create prod-data /backups/prod-data-\$(date +%F).asimg
 ```
-
-

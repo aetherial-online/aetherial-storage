@@ -42,7 +42,7 @@ Designed as an independent, universal storage product, it requires **no external
 
 ### What Makes It Stand Out
 
-* **Single Static Binary (< 10 MB RAM idle)**: Zero external databases, zero metadata daemons, zero config sprawl. Starts in **< 5 milliseconds**.
+* **Single Static Binary (< 15 MB RAM idle)**: Zero external databases, zero metadata daemons, zero config sprawl. Starts in **< 5 milliseconds**.
 * **Crash-Safe Atomic Writes**: Every `PutObject` writes to a temporary file, flushes via `fsync`, and atomically renames into place—guaranteeing zero partial or corrupted objects on power loss.
 * **Built-In Versioning & Instant Restore**: Overwriting or deleting an object automatically archives its previous state (`_versions/`). Recover any file in one command (`restore <bucket>/<key>`) without configuring complex lifecycle rules.
 * **Portable Bucket Imaging (`.asimg`)**: Package an entire bucket—including keys, byte sizes, original modification timestamps, and SHA-256 checksums—into a single `.asimg` file (`snapshot create`) and clone it bit-for-bit to any server (`snapshot restore`).
@@ -137,7 +137,7 @@ Every command can be executed either directly from your system shell (`aetherial
 * `snapshot create <bucket> <out.asimg>`: Exports an entire bucket into a portable `.asimg` image preserving keys, byte sizes, timestamps, and SHA-256 hashes.
 * `snapshot restore <in.asimg> <target_bucket>`: Clones a `.asimg` image into `<target_bucket>`, verifying every SHA-256 hash and restoring original file modification times.
 * `verify` / `stats`: Scans every bucket and object on disk, verifies SHA-256 integrity, and prints total object and byte counts.
-* `bench`: Executes a built-in write throughput benchmark (`500 x 64 KB` atomic object writes) and reports elapsed milliseconds and `MB/s`.
+* `bench`: Executes a built-in write throughput benchmark (`200 x 64 KB` durable writes + `1 x 32 MB` large object) and reports elapsed milliseconds and `MB/s`.
 
 ---
 
@@ -325,7 +325,7 @@ aetherial-storage start --bind 0.0.0.0:9000 --data-dir ./storage_data
 aetherial-storage status --data-dir ./storage_data
 aetherial-storage stop --data-dir ./storage_data
 
-# Install as an OS-managed always-on background service (Linux systemd / Windows Service)
+# Install as an OS-managed always-on background service (Linux systemd unit)
 sudo aetherial-storage service install --bind 0.0.0.0:9000 --data-dir /var/lib/aetherial-storage
 ```
 
@@ -344,7 +344,7 @@ aetherial-storage ls server-backups/2026/
 
 # Download, restore, or delete objects
 aetherial-storage get server-backups/2026/vm-snapshot.qcow2 ./restored-vm.qcow2
-aetherial-storage restore server-backups/2026/vm-snapshot.qcow2 --version-id <id>
+aetherial-storage restore server-backups/2026/vm-snapshot.qcow2
 aetherial-storage rm server-backups/2026/vm-snapshot.qcow2
 ```
 
@@ -352,10 +352,10 @@ aetherial-storage rm server-backups/2026/vm-snapshot.qcow2
 
 ```bash
 # Export an exact bit-for-bit portable image of an entire bucket (preserving dates, sizes, metadata)
-aetherial-storage snapshot create server-backups --out ./server-backups-2026-12-13.asimg
+aetherial-storage snapshot create server-backups ./server-backups-2026-12-13.asimg
 
 # Clone / restore the exact bucket image onto another bucket or remote storage endpoint
-aetherial-storage snapshot restore ./server-backups-2026-12-13.asimg --target-bucket server-backups-clone
+aetherial-storage snapshot restore ./server-backups-2026-12-13.asimg server-backups-clone
 
 # Verify checksums across every stored object on disk and inspect live node metrics
 aetherial-storage verify --data-dir ./storage_data

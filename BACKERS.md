@@ -45,14 +45,14 @@ To become a sponsor or obtain a proprietary Commercial License, visit **[GitHub 
 
 ## 🤝 Individual & Company Community Tiers
 
-### 4. 💚 Insiders (`$49 / month`)
+### 4. 💚 Insiders (`$50 / month`)
 *Inner circle backers shaping the roadmap with early access and specialist certifications.*
 
 * *Be the first Insider — [Join on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*
 
 ---
 
-### 5. 🚀 Believers (`$15 / month`)
+### 5. 🚀 Believers (`$20 / month`)
 *Early adopters supporting pre-releases, tutorials, and issue triage.*
 
 * *Be the first Believer — [Join on GitHub Sponsors](https://github.com/sponsors/FilippoSecchi)*
